@@ -190,11 +190,41 @@ export async function viralFeed(pillars, opts) {
     const tags = (pillar.tags?.length ? pillar.tags : [kw.slice(0, 2).join(""), kw[0]]).filter(Boolean).slice(0, 2);
     const name = typeof pillar === "string" ? pillar : pillar.name;
     const [tt, ig] = await Promise.all([p === "instagram" ? [] : Promise.all(tags.map(C.tiktokTag)), p === "tiktok" ? [] : C.igKeyword(tags[0] ?? kw.join(" "))]);
-    const stems = kw.map(stem);
+    const stems = [...kw, ...tags.map((t) => t.toLowerCase())].map(stem).filter((w) => w.length > 2);
     const onTopic = dedupe([...tt.flat(), ...ig]).filter((r) => stems.some((w) => r.caption.toLowerCase().includes(w)));
     const strength = (r) => r.snap.views ?? (r.snap.likes != null ? r.snap.likes * 20 : 0);
     const picked = capPerCreator(onTopic.sort((a, b) => strength(b) - strength(a)), 1).slice(0, opts.perPillar ?? 6);
     return { pillar: name, searched: tags, found: onTopic.length, posts: picked.map(({ videoUrl, topComments, ...r }) => ({ ...r, rates: engagement(r.snap) })) };
   }));
   return { pillars: out, capturedAt: new Date().toISOString(), cost: { contextCredits: ledger.reduce((a, c) => a + c.credits, 0), failed: ledger.filter((c) => !c.ok).map((c) => `${c.what}: ${c.error}`) } };
+}
+
+/**
+ * Inspiration: creators you look up to (links or @handles) and reference videos (post links).
+ * Creators: their latest posts, each vs their own median, standouts first. Videos: read with counters.
+ * A bare @handle is tried on TikTok, then Instagram. Bounded: 3 creators, 4 videos.
+ */
+export async function inspiration(text, opts) {
+  if (!opts?.key) throw new Error("CONTEXT_DEV_API_KEY is missing.");
+  const { C, ledger } = client(opts.key);
+  const read = readWith(C);
+  const urls = [...String(text).matchAll(/https?:\/\/\S+/g)].map((m) => m[0].replace(/[),.]+$/, ""));
+  const videos = urls.filter(isPost).slice(0, 4);
+  const handles = [
+    ...urls.filter((u) => !isPost(u)).map((u) => (u.match(/tiktok\.com\/@([\w.]{1,30})/i) ? { platform: "tiktok", handle: RegExp.$1 } : u.match(/instagram\.com\/([\w.]{1,30})/i) && !/^(p|reel|reels|explore|stories)$/i.test(RegExp.$1) ? { platform: "instagram", handle: RegExp.$1 } : null)),
+    ...[...String(text).replace(/https?:\/\/\S+/g, " ").matchAll(/@([\w.]{2,30})/g)].map((m) => ({ platform: null, handle: m[1] })),
+  ].filter(Boolean).filter((h, i, a) => a.findIndex((x) => x.handle.toLowerCase() === h.handle.toLowerCase()) === i).slice(0, 3);
+  const igFeed = async (h) => (await Promise.all((await C.igProfile(h)).slice(0, 8).map((u) => C.igPost(u, `@${h}`)))).filter(Boolean);
+  // A bare @handle is read on both platforms (same name can be big on one, small on the other).
+  const jobs = handles.flatMap((h) => (h.platform ? [h] : [{ ...h, platform: "tiktok" }, { ...h, platform: "instagram" }]));
+  const creators = (await Promise.all(jobs.map(async ({ platform: plat, handle }) => {
+    const posts = plat === "tiktok" ? await C.tiktokProfile(handle) : await igFeed(handle);
+    const metric = plat === "tiktok" ? "views" : "likes";
+    const val = (p) => (metric === "views" ? p.snap.views : p.snap.likes);
+    const rows = posts.map(({ videoUrl, ...p }) => ({ ...p, vsUsual: creatorMultiple({ id: p.id, value: val(p) }, posts.map((o) => ({ id: o.id, value: val(o) })), { window: `their latest ${posts.length} posts`, metric }) }));
+    const vals = rows.map(val).filter((v) => v != null).sort((a, b) => a - b);
+    return { handle, platform: plat, metric, usual: vals.length ? vals[vals.length >> 1] : null, found: rows.length, top: rows.filter((r) => r.vsUsual.status === "ok").sort((a, b) => b.vsUsual.multiple - a.vsUsual.multiple).slice(0, 3) };
+  }))).filter((c) => c.found > 0);
+  const refs = (await Promise.all(videos.map((u) => read(u, "your reference")))).filter(Boolean).map(({ videoUrl, ...r }) => ({ ...r, rates: engagement(r.snap) }));
+  return { creators, videos: refs, cost: { contextCredits: ledger.reduce((a, c) => a + c.credits, 0), failed: ledger.filter((c) => !c.ok).map((c) => `${c.what}: ${c.error}`) } };
 }
