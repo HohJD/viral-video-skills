@@ -1,0 +1,432 @@
+{
+ "idea": "45-second video showing beginners how an AI agent can automate boring daily tasks",
+ "searched": {
+  "tiktokTags": [
+   "aiagents",
+   "aiautomation"
+  ],
+  "instagramKeyword": "second showing beginners"
+ },
+ "found": 60,
+ "relevant": 37,
+ "references": [
+  {
+   "id": "7670286157430787350",
+   "platform": "tiktok",
+   "url": "https://www.tiktok.com/@isecreams/video/7670286157430787350",
+   "creator": "isecreams",
+   "caption": "4 AI Agents To Automate 99% Of Your Life. Automate everyday workflows using AI agents without needing coding skills. The first pillar, Coordination, focuses on managing your Gmail inbox and Google Calendar to reclaim your daily focus. It teaches how to build agents that review unread emails, sort them into priority buckets, and draft intelligent responses. The second pillar, Creativity, turns rough notes into formatted pitch decks and professional documents using predefined skills. This allows you to rapidly build PowerPoint presentations while maintaining control over the direction and brand style. The third pillar, Clarity, helps analyze complex contracts, legal documents, and market research. It uses a microscope approach to break down dense text into plain-English risk assessments and ",
+   "postedAt": "2026-08-04T21:07:49.000Z",
+   "seconds": 1246,
+   "thumb": null,
+   "discoveredBy": "tiktok #aiagents",
+   "snap": {
+    "capturedAt": "2026-12-09T21:54:54.836Z",
+    "cache": "miss",
+    "cacheAgeMs": 0,
+    "views": 909800,
+    "likes": 70100,
+    "comments": 425,
+    "shares": 11700,
+    "saves": 68802
+   },
+   "topComments": [],
+   "key": "R1",
+   "hasVideo": true,
+   "relevance": 4,
+   "baseline": {
+    "metric": "views",
+    "multiple": 757.5,
+    "status": "ok",
+    "comparators": 15,
+    "median": 1201,
+    "window": "latest 15 TikTok videos"
+   },
+   "rates": {
+    "likesCommentsPerView": 7.75,
+    "savesSharesPerView": 8.85,
+    "commentsPerView": 0.05
+   }
+  },
+  {
+   "id": "7712799925695794435",
+   "platform": "tiktok",
+   "url": "https://www.tiktok.com/@saraev.clips/video/7712799925695794435",
+   "creator": "saraev.clips",
+   "caption": "The engineers who built Claude just released a free 37-minute guide on building AI agents. It's a video from Anthropic that shows you how to build agents that actually work. You give them one big job, they split it into smaller tasks and run everything on their own. The video comes with English and Spanish subtitles. Follow for more AI news like this. #claude #aiagents #anthropic #ai #agents",
+   "postedAt": "2026-11-27T10:43:00.000Z",
+   "seconds": 23,
+   "thumb": null,
+   "discoveredBy": "tiktok #aiagents, tiktok #aiautomation",
+   "snap": {
+    "capturedAt": "2026-12-09T21:54:54.834Z",
+    "cache": "miss",
+    "cacheAgeMs": 0,
+    "views": 238500,
+    "likes": 16400,
+    "comments": 79,
+    "shares": 2995,
+    "saves": 16830
+   },
+   "topComments": [],
+   "key": "R2",
+   "hasVideo": true,
+   "relevance": 3,
+   "baseline": {
+    "metric": "views",
+    "multiple": 118.5,
+    "status": "ok",
+    "comparators": 15,
+    "median": 2013,
+    "window": "latest 15 TikTok videos"
+   },
+   "rates": {
+    "likesCommentsPerView": 6.91,
+    "savesSharesPerView": 8.31,
+    "commentsPerView": 0.03
+   }
+  },
+  {
+   "id": "7707948429116198166",
+   "platform": "tiktok",
+   "url": "https://www.tiktok.com/@alextsoi.ai/video/7707948429116198166",
+   "creator": "alextsoi.ai",
+   "caption": "follow for part 2 of things I built with Claude Code Part 1: Agent Huddle 1. A little widget in the corner shows every Claude Code agent I've got running 2. Click one to see exactly what it's doing, step by step 3. Allow permissions and answer its questions without opening VS Code 4. Click to jump back to the tab, or cross off a session when it's done #claudecode #vibecoding #aiautomation #productivity #claude",
+   "postedAt": "2026-11-14T08:56:44.000Z",
+   "seconds": 35,
+   "thumb": null,
+   "discoveredBy": "tiktok #aiautomation",
+   "snap": {
+    "capturedAt": "2026-12-09T21:54:58.005Z",
+    "cache": "miss",
+    "cacheAgeMs": 0,
+    "views": 376100,
+    "likes": 29200,
+    "comments": 200,
+    "shares": 1827,
+    "saves": 19716
+   },
+   "topComments": [],
+   "key": "R3",
+   "hasVideo": true,
+   "relevance": 2,
+   "baseline": {
+    "metric": "views",
+    "multiple": 249.6,
+    "status": "ok",
+    "comparators": 15,
+    "median": 1507,
+    "window": "latest 15 TikTok videos"
+   },
+   "rates": {
+    "likesCommentsPerView": 7.82,
+    "savesSharesPerView": 5.73,
+    "commentsPerView": 0.05
+   }
+  },
+  {
+   "id": "7713200102029954356",
+   "platform": "tiktok",
+   "url": "https://www.tiktok.com/@hackswithbanks4/video/7713200102029954356",
+   "creator": "hackswithbanks4",
+   "caption": "\ud83e\udd16 n8n \u2014 THE AUTOMATION TOOL EVERY TECH ENTHUSIAST SHOULD EXPLORE! Imagine connecting AI, cybersecurity tools, emails, APIs and different applications into one automated workflow. That's what n8n makes possible. \ud83d\udd39 WHAT CAN YOU BUILD WITH n8n? - Automated cybersecurity news feeds. - AI-powered news summarisation. - Email and Discord notifications. - YouTube content monitoring. - AI assistants and agents. - Automated server and home-lab monitoring. - Workflows connecting different APIs and services. \ud83e\udde0 TECHNOLOGIES FEATURED n8n, Docker, Linux, VPS, RSS feeds, Discord, OpenAI, local LLMs and SSH integrations. \ud83d\udd10 WHY IT MATTERS You can self-host n8n on your own infrastructure, giving you more control over your workflows and data. It can also connect to local AI models instead of relying entir",
+   "postedAt": "2026-11-28T12:36:16.000Z",
+   "seconds": 1596,
+   "thumb": null,
+   "discoveredBy": "tiktok #aiautomation",
+   "snap": {
+    "capturedAt": "2026-12-09T21:54:58.005Z",
+    "cache": "miss",
+    "cacheAgeMs": 0,
+    "views": 165000,
+    "likes": 13400,
+    "comments": 75,
+    "shares": 1398,
+    "saves": 10866
+   },
+   "topComments": [],
+   "key": "R4",
+   "hasVideo": true,
+   "relevance": 2,
+   "baseline": {
+    "metric": "views",
+    "multiple": 7.7,
+    "status": "ok",
+    "comparators": 14,
+    "median": 21500,
+    "window": "latest 14 TikTok videos"
+   },
+   "rates": {
+    "likesCommentsPerView": 8.17,
+    "savesSharesPerView": 7.43,
+    "commentsPerView": 0.05
+   }
+  },
+  {
+   "id": "3900814131027297243",
+   "platform": "instagram",
+   "url": "https://www.instagram.com/reel/DYiecjmtMPb/",
+   "creator": "coffeecontracts",
+   "caption": "Another day showing you how to use Claude in your real estate business \ud83d\udcbb \n\ncomment \u201cAI realtor\u201d below to RSVP for my free training this Thursday! \ud83d\udc47",
+   "postedAt": "2026-05-19T23:29:52.000Z",
+   "seconds": 37,
+   "thumb": null,
+   "discoveredBy": "web search",
+   "snap": {
+    "capturedAt": "2026-12-09T21:54:59.555Z",
+    "cache": "miss",
+    "cacheAgeMs": 0,
+    "views": null,
+    "likes": 3075,
+    "comments": 590,
+    "shares": null,
+    "saves": null
+   },
+   "topComments": [
+    "Ai Realtor",
+    "Tips for increasing showings in a high price point?",
+    "Ai realtor"
+   ],
+   "key": "R5",
+   "hasVideo": true,
+   "relevance": 1,
+   "baseline": {
+    "metric": "likes",
+    "multiple": 11.3,
+    "status": "ok",
+    "comparators": 10,
+    "median": 273,
+    "window": "likes on latest 10 Instagram posts"
+   },
+   "rates": {
+    "likesCommentsPerView": null,
+    "savesSharesPerView": null,
+    "commentsPerView": null
+   }
+  },
+  {
+   "id": "3840789759912657604",
+   "platform": "instagram",
+   "url": "https://www.instagram.com/reel/DVNOe_wjULE/",
+   "creator": "maitrimangal",
+   "caption": "Comment \u2018AGENT\u2019 and I\u2019ll send you the guide to building these!\n\nYou can work corporate AND run a business\u2014you just need AI agents.\n\nScaling as a creator while working a 9-5 is impossible if you\u2019re doing it manually. You become the bottleneck. That\u2019s why I built custom agents in @notionhq \n\nThese aren\u2019t just chatbots. They run on triggers across Slack, Mail, and Calendar to keep my business moving while I\u2019m in the office.\n\nComment \u2018AGENT\u2019 and I\u2019ll DM you the setup guide! \ud83d\ude80\n\n#ad",
+   "postedAt": "2026-02-26T03:52:38.000Z",
+   "seconds": 42,
+   "thumb": null,
+   "discoveredBy": "web search",
+   "snap": {
+    "capturedAt": "2026-12-09T21:54:59.539Z",
+    "cache": "miss",
+    "cacheAgeMs": 0,
+    "views": null,
+    "likes": 899,
+    "comments": 1306,
+    "shares": null,
+    "saves": null
+   },
+   "topComments": [
+    "Agent"
+   ],
+   "key": "R6",
+   "hasVideo": true,
+   "relevance": 1,
+   "baseline": {
+    "metric": "likes",
+    "multiple": 3.1,
+    "status": "ok",
+    "comparators": 10,
+    "median": 292,
+    "window": "likes on latest 10 Instagram posts"
+   },
+   "rates": {
+    "likesCommentsPerView": null,
+    "savesSharesPerView": null,
+    "commentsPerView": null
+   }
+  },
+  {
+   "id": "4035640161611173787",
+   "platform": "instagram",
+   "url": "https://www.instagram.com/reel/DgBeVhiIk-b/",
+   "creator": "aiagently",
+   "caption": "How to setup YouTube Automation AI Agents",
+   "postedAt": "2026-11-22T00:05:55.000Z",
+   "seconds": 91,
+   "thumb": null,
+   "discoveredBy": "web search",
+   "snap": {
+    "capturedAt": "2026-12-09T21:55:01.125Z",
+    "cache": "miss",
+    "cacheAgeMs": 0,
+    "views": null,
+    "likes": null,
+    "comments": 0,
+    "shares": null,
+    "saves": null
+   },
+   "topComments": [],
+   "key": "R7",
+   "hasVideo": true,
+   "relevance": 1,
+   "baseline": {
+    "metric": "likes",
+    "multiple": null,
+    "status": "insufficient_baseline",
+    "comparators": 0,
+    "median": null,
+    "window": "not read"
+   },
+   "rates": {
+    "likesCommentsPerView": null,
+    "savesSharesPerView": null,
+    "commentsPerView": null
+   }
+  },
+  {
+   "id": "7715872556305173774",
+   "platform": "tiktok",
+   "url": "https://www.tiktok.com/@andyfromthe313/video/7715872556305173774",
+   "creator": "andyfromthe313",
+   "caption": "I created a task manager in claude with 12 agents to run my business. Dm me for the links and prompts - #claude #ai #aibusiness #claudecodetips #aiagents",
+   "postedAt": "2026-12-05T17:26:38.000Z",
+   "seconds": 25,
+   "thumb": null,
+   "discoveredBy": "tiktok #aiagents",
+   "snap": {
+    "capturedAt": "2026-12-09T21:54:54.836Z",
+    "cache": "miss",
+    "cacheAgeMs": 0,
+    "views": 134600,
+    "likes": 11300,
+    "comments": 100,
+    "shares": 1239,
+    "saves": 5100
+   },
+   "topComments": [],
+   "key": "R8",
+   "hasVideo": true,
+   "relevance": 2,
+   "baseline": {
+    "metric": "views",
+    "multiple": null,
+    "status": "insufficient_baseline",
+    "comparators": 0,
+    "median": null,
+    "window": "not read"
+   },
+   "rates": {
+    "likesCommentsPerView": 8.47,
+    "savesSharesPerView": 4.71,
+    "commentsPerView": 0.07
+   }
+  }
+ ],
+ "audience": [
+  {
+   "id": "Q1",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "Omg Harsha bhogle teaching AI"
+  },
+  {
+   "id": "Q2",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "Fantastic video!! Question: When you write the prompt on Cowork, do you have to do it every day? Or skill? I'm always confused. I'm wondering how those agents will work every day tasks"
+  },
+  {
+   "id": "Q3",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "This is the best AI video have watched. This man is a master teacher. Thank you for this class"
+  },
+  {
+   "id": "Q4",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "Four agents with no coding needed is exactly the kind of setup beginners need. Which of the four do you use daily?"
+  },
+  {
+   "id": "Q5",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "The biggest productivity gain isn\u2019t automating 99% of life\u2014it\u2019s removing repetitive work while keeping judgment where it matters. The best agents create more space for focus, not less human control."
+  },
+  {
+   "id": "Q6",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "Workbeaver is another good one that I use no need to code as well, I just simply give it instructions of what I need automated and it handles it"
+  },
+  {
+   "id": "Q7",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "It\u2019s all about Prompt engineering"
+  },
+  {
+   "id": "Q8",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "Just imagine this man as your project supervisor, lecturer... pls tell me how you won't pass his course \ud83d\ude02\ud83d\ude02... so therapeutic and smooth \ud83d\udc4c\ud83d\udc4c"
+  },
+  {
+   "id": "Q9",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "Yikes not the ai comments \ud83d\ude2d\ud83d\ude2d"
+  },
+  {
+   "id": "Q10",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "this is the best content I have seen on TikTok all my life..."
+  },
+  {
+   "id": "Q11",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "Is there a skill I can use for procrastination? \ud83d\ude01 alright I will check again tomorrow"
+  },
+  {
+   "id": "Q12",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "Pydantic Logfire can trace the full agent workflow and show the tool and API activity behind each action, which is useful once you start handing more tasks over to AI agents"
+  },
+  {
+   "id": "Q13",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "best 20 minutes I spent on the internet this month."
+  },
+  {
+   "id": "Q14",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "solid example. i've been using Workbeaver for repetitive tasks and it starts by understanding what you're trying to get done"
+  },
+  {
+   "id": "Q15",
+   "kind": "TikTok comment",
+   "on": "R1",
+   "text": "First time here and I\u2019m camping \ud83d\udc95"
+  }
+ ],
+ "inspected": {
+  "tiktokComments": [
+   "18 of 425 on R1",
+   "20 of 200 on R3"
+  ],
+  "instagramComments": 13,
+  "redditPosts": 12
+ },
+ "capturedAt": "2026-12-09T21:55:11.221Z",
+ "cost": {
+  "contextCredits": 36,
+  "calls": 37,
+  "failed": [
+   "instagram \"second showing beginners\": NOT_FOUND"
+  ]
+ }
+}
