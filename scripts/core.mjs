@@ -189,11 +189,16 @@ export async function viralFeed(pillars, opts) {
     const kw = words(pillar);
     const tags = (pillar.tags?.length ? pillar.tags : [kw.slice(0, 2).join(""), kw[0]]).filter(Boolean).slice(0, 2);
     const name = typeof pillar === "string" ? pillar : pillar.name;
-    const [tt, ig] = await Promise.all([p === "instagram" ? [] : Promise.all(tags.map(C.tiktokTag)), p === "tiktok" ? [] : C.igKeyword(tags[0] ?? kw.join(" "))]);
+    const [tt, igs] = await Promise.all([p === "instagram" ? [] : Promise.all(tags.map(C.tiktokTag)), p === "tiktok" ? [] : Promise.all((tags.length ? tags : [kw.join(" ")]).map(C.igKeyword))]);
+    const ig = igs.flat(); // both tags: some Instagram keywords have no public page (NOT_FOUND)
     const stems = [...kw, ...tags.map((t) => t.toLowerCase())].map(stem).filter((w) => w.length > 2);
     const onTopic = dedupe([...tt.flat(), ...ig]).filter((r) => stems.some((w) => r.caption.toLowerCase().includes(w)));
     const strength = (r) => r.snap.views ?? (r.snap.likes != null ? r.snap.likes * 20 : 0);
-    const picked = capPerCreator(onTopic.sort((a, b) => strength(b) - strength(a)), 1).slice(0, opts.perPillar ?? 6);
+    const ranked = capPerCreator(onTopic.sort((a, b) => strength(b) - strength(a)), 1);
+    // TikTok view counts run larger, so pick each platform's best first (half each), then fill by strength.
+    const per = opts.perPillar ?? 6, half = p === "both" ? Math.floor(per / 2) : per;
+    const first = p === "both" ? [...ranked.filter((r) => r.platform === "tiktok").slice(0, half), ...ranked.filter((r) => r.platform === "instagram").slice(0, half)] : [];
+    const picked = [...first, ...ranked.filter((r) => !first.includes(r))].slice(0, per).sort((a, b) => strength(b) - strength(a));
     return { pillar: name, searched: tags, found: onTopic.length, posts: picked.map(({ videoUrl, topComments, ...r }) => ({ ...r, rates: engagement(r.snap) })) };
   }));
   return { pillars: out, capturedAt: new Date().toISOString(), cost: { contextCredits: ledger.reduce((a, c) => a + c.credits, 0), failed: ledger.filter((c) => !c.ok).map((c) => `${c.what}: ${c.error}`) } };
