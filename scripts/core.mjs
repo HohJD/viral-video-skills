@@ -223,7 +223,9 @@ export async function inspiration(text, opts) {
     const val = (p) => (metric === "views" ? p.snap.views : p.snap.likes);
     const rows = posts.map(({ videoUrl, ...p }) => ({ ...p, vsUsual: creatorMultiple({ id: p.id, value: val(p) }, posts.map((o) => ({ id: o.id, value: val(o) })), { window: `their latest ${posts.length} posts`, metric }) }));
     const vals = rows.map(val).filter((v) => v != null).sort((a, b) => a - b);
-    return { handle, platform: plat, metric, usual: vals.length ? vals[vals.length >> 1] : null, found: rows.length, top: rows.filter((r) => r.vsUsual.status === "ok").sort((a, b) => b.vsUsual.multiple - a.vsUsual.multiple).slice(0, 3) };
+    // Every recent post in date order, for a "vs their usual" chart.
+    const series = [...rows].sort((a, b) => String(a.postedAt).localeCompare(String(b.postedAt))).map((r) => ({ id: r.id, value: val(r), multiple: r.vsUsual.multiple, postedAt: r.postedAt, url: r.url }));
+    return { handle, platform: plat, metric, usual: vals.length ? vals[vals.length >> 1] : null, found: rows.length, series, top: rows.filter((r) => r.vsUsual.status === "ok").sort((a, b) => b.vsUsual.multiple - a.vsUsual.multiple).slice(0, 3) };
   }))).filter((c) => c.found > 0);
   const refs = (await Promise.all(videos.map((u) => read(u, "your reference")))).filter(Boolean).map(({ videoUrl, ...r }) => ({ ...r, rates: engagement(r.snap) }));
   return { creators, videos: refs, cost: { contextCredits: ledger.reduce((a, c) => a + c.credits, 0), failed: ledger.filter((c) => !c.ok).map((c) => `${c.what}: ${c.error}`) } };
