@@ -1,0 +1,10 @@
+{
+  "name": "viral-video-skills",
+  "version": "0.1.0",
+  "description": "Agent skill: research what works for your next TikTok/Instagram video, then make it your own. Evidence from context.dev, numbers computed deterministically.",
+  "type": "module",
+  "bin": { "vvs": "scripts/vvs.mjs" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
