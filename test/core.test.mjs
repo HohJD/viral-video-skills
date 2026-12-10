@@ -1,0 +1,54 @@
+// Offline tests for the scraping core: context.dev is simulated, so these run anywhere with no key or credits.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { inspiration, viralFeed } from "../scripts/core.mjs";
+
+const video = (id, user, views, caption, extra = {}) => ({ id, url: `https://www.tiktok.com/@${user}/video/${id}`, author: { username: user }, caption, view_count: views, like_count: Math.round(views / 10), comment_count: 5, ...extra });
+const reel = (id, user, views, caption) => ({ id, shortcode: id, url: `https://www.instagram.com/reel/${id}/`, owner: { username: user }, caption, view_count: views, like_count: Math.round(views / 20) });
+function mockContext(routes) {
+  const calls = [];
+  globalThis.fetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push(body.url ?? body.query);
+    const hit = Object.entries(routes).find(([k]) => (body.url ?? "").includes(k));
+    const data = hit ? hit[1] : null;
+    const payload = data === "NOT_FOUND" ? { parsed: { success: false, error_code: "NOT_FOUND" }, key_metadata: { credits_consumed: 1 } } : { parsed: { success: !!data, data }, key_metadata: { credits_consumed: 1 }, cache_metadata: { status: "miss" } };
+    return new Response(JSON.stringify(payload), { status: 200 });
+  };
+  return calls;
+}
+
+test("viralFeed balances TikTok and Instagram, keeps only on-topic posts, one per creator", async () => {
+  mockContext({
+    "tiktok.com/tag/github": { videos: [video("1", "a", 9e6, "github repo that blew up"), video("2", "a", 8e6, "another github gem"), video("3", "b", 7e6, "github stars race"), video("4", "c", 6e6, "github tool"), video("5", "d", 5e6, "cooking pasta")] },
+    "tiktok.com/tag/opensource": { videos: [] },
+    "instagram.com/popular/github": { posts: [reel("r1", "x", 2e5, "github repo of the week"), reel("r2", "y", 1e5, "best github projects"), reel("r3", "z", 9e4, "github for beginners")] },
+    "instagram.com/popular/opensource": "NOT_FOUND",
+  });
+  const f = await viralFeed([{ name: "GitHub projects", tags: ["github", "opensource"] }], { key: "test" });
+  const posts = f.pillars[0].posts;
+  assert.equal(posts.filter((p) => p.platform === "instagram").length, 3, "3 Instagram even though TikTok views are far larger");
+  assert.equal(posts.filter((p) => p.platform === "tiktok").length, 3);
+  assert.ok(!posts.some((p) => p.caption.includes("pasta")), "off-topic post dropped");
+  assert.equal(new Set(posts.map((p) => p.creator)).size, posts.length, "one post per creator");
+  assert.ok(f.cost.failed.some((x) => x.includes("NOT_FOUND")), "failed calls are reported, not hidden");
+});
+
+test("viralFeed falls back to the pillar's words when no hashtag has an Instagram page", async () => {
+  const calls = mockContext({ "tiktok.com/tag/": { videos: [] }, "instagram.com/popular/malaysian-meal": { posts: [reel("m1", "k", 5e4, "malaysian meal prep")] }, "instagram.com/popular/": "NOT_FOUND" });
+  const f = await viralFeed([{ name: "Malaysian meal prep", tags: ["mealprepmy", "lauk"] }], { key: "test" });
+  assert.equal(f.pillars[0].posts.length, 1);
+  assert.ok(calls.some((u) => u?.includes("popular/malaysian-meal")));
+});
+
+test("inspiration: standouts vs the creator's own median, bare @handle read on both platforms", async () => {
+  const feed = Array.from({ length: 8 }, (_, i) => video(`v${i}`, "nate", i === 3 ? 50000 : 1000, `post ${i}`, { posted_at: `2026-11-0${i + 1}T00:00:00Z` }));
+  const calls = mockContext({ "tiktok.com/@nate": { videos: feed }, "instagram.com/nate/": { latest_posts: [] } });
+  const r = await inspiration("@nate", { key: "test" });
+  assert.ok(calls.some((u) => u?.includes("tiktok.com/@nate")) && calls.some((u) => u?.includes("instagram.com/nate")));
+  const c = r.creators.find((x) => x.platform === "tiktok");
+  assert.equal(c.usual, 1000);
+  assert.equal(c.top[0].vsUsual.multiple, 50, "50,000 vs a 1,000 median (the post itself excluded)");
+  assert.equal(c.series.length, 8);
+  assert.ok(!r.creators.some((x) => x.platform === "instagram"), "a platform with no posts is dropped");
+});

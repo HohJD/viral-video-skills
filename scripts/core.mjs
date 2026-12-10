@@ -236,3 +236,17 @@ export async function inspiration(text, opts) {
   const refs = (await Promise.all(videos.map((u) => read(u, "your reference")))).filter(Boolean).map(({ videoUrl, ...r }) => ({ ...r, rates: engagement(r.snap) }));
   return { creators, videos: refs, cost: { contextCredits: ledger.reduce((a, c) => a + c.credits, 0), failed: ledger.filter((c) => !c.ok).map((c) => `${c.what}: ${c.error}`) } };
 }
+
+/** First ~20 comments of TikTok posts (a sample, not all). 1 credit each. */
+export async function tiktokComments(urls, key) {
+  const { C } = client(key);
+  const out = await Promise.all(urls.filter((u) => /tiktok\.com\/@[^/]+\/video\//i.test(u)).slice(0, 3).map(async (u) => ({ url: u, comments: await C.tiktokComments(u) })));
+  return out.filter((x) => x.comments.length);
+}
+
+/** A short video as a data URI a multimodal model can watch (TikTok via context.dev, Instagram direct). Null if too big. */
+export async function videoData(url, key, maxBytes = 15e6) {
+  const f = await videoFile(url, key).catch(() => null);
+  if (!f?.buf?.length || f.buf.length > maxBytes || !String(f.type).startsWith("video/")) return null;
+  return `data:${f.type};base64,${f.buf.toString("base64")}`;
+}
