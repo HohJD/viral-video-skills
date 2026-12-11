@@ -1,70 +1,62 @@
-# Viral Video Skills
+# Vetaven Signals
 
-**Find what to film next, with the numbers to back it.** A skill for Claude Code, Codex and other AI agents.
+**Find what to film next using real posts, public stats, and viewer questions.**
 
-Tell your agent what you make. It scrapes viral TikTok and Instagram posts in your niche, the standout posts of creators you admire, and what viewers ask in the comments. Then it writes original ideas, picks one to **make first**, and gives you a scene-by-scene script, caption and hashtags.
+Vetaven Signals is an MIT-licensed skill for Claude Code and Codex, with a standalone CLI. It uses [Context.dev](https://www.context.dev) to research TikTok, Instagram, and Reddit. Your agent turns the evidence into original ideas, a scene-by-scene script, and links you can check.
 
-- **Real data** via [context.dev](https://www.context.dev) (bring your own key; the free plan covers ~50 scans a month).
-- **Honest numbers**: computed by the scripts, never guessed by the AI. Missing data stays missing.
-- **No install**: Node 18+, zero dependencies, MIT.
+[Try it in your browser](https://www.vetaven.com/#try) · [Open Vetaven Studio](https://www.vetaven.com/app) · [Read the Context.dev parser docs](https://docs.context.dev/scrape/prebuilt-parsers)
 
-## Setup (1 minute)
+## Try it in two minutes
 
-```bash
-# Claude Code
-git clone https://github.com/HohJD/viral-video-skills ~/.claude/skills/viral-video-skills
-# Codex / other agents: clone anywhere and point the agent at SKILL.md
-export CONTEXT_DEV_API_KEY=your_key
-```
-
-## Use
-
-Ask your agent:
-
-> Use viral-video-skills. I make skincare content for humid weather. I like @hyram. What should I post next?
-
-Or run the data step yourself:
+Clone the repo and preview a sample run. The preview runs offline with Node 18+ and zero dependencies.
 
 ```bash
-node scripts/vvs.mjs ideas "skincare for humid weather" --tags skincaretips,oilyskin --like "@hyram"
+git clone https://github.com/HohJD/vetaven-signals.git
+cd vetaven-signals
+node scripts/vvs.mjs demo
 ```
 
-Real output (Dec 2026, 13 seconds, ~15 credits), trimmed:
+For live research, get a [Context.dev API key](https://www.context.dev) and set `CONTEXT_DEV_API_KEY` in the terminal that runs your agent. Clone into `~/.claude/skills/vetaven-signals` for Claude Code, or ask Codex to use this repo’s [SKILL.md](SKILL.md).
 
-```text
-## Viral in "skincare for humid weather" (#skincaretips #oilyskin · 56 on-topic posts)
-P1.1 instagram @imsharon.beauty · 16M views
-P1.5 tiktok @izzythepa · 4.9M views · 90.3K saves
-## @hyram on tiktok: usual 244.4K views/post (15 posts read)
-## What viewers say (38 comments read on P1.5, P1.4)
-Watch first (short, strongest): P1.4 → node scripts/vvs.mjs video https://www.tiktok.com/@miapark00/video/…
-```
+> Use Vetaven Signals. I make skincare videos for humid weather. Find three ideas and write the one I should film first. Include the posts and viewer questions that shaped it.
 
-Your agent turns that into:
-1. **Make this first**: one idea, why it should work (with the numbers), a 5–8 scene script, caption and hashtags
-2. **More ideas**: 5 more with opening lines and evidence
-3. **What viewers keep asking**
-4. **Evidence**: every post it used, with links
+The CLI collects and saves the evidence. Claude Code or Codex writes the script using that evidence. The hosted trial does both in the browser and includes three free scans without an account.
 
-Full example: [`examples/ideas-skincare.md`](examples/ideas-skincare.md).
+## Three ways to start
 
-## Commands
+| If you have… | Run this | What you get |
+|---|---|---|
+| A niche | `node scripts/vvs.mjs ideas "skincare for humid weather" --tags skincaretips,oilyskin` | Relevant TikTok and Instagram posts, standout examples, and sampled comments |
+| A creator you follow | `node scripts/vvs.mjs study "@creator"` | Recent posts, public stats, and standouts compared with that creator’s usual performance |
+| An idea or a draft | `node scripts/vvs.mjs plan "Show how I layer sunscreen" --script draft.txt` | Related posts, viewer questions, and evidence your agent can turn into a filming plan |
 
-| Command | What it does |
+For a reference-only plan, run `node scripts/vvs.mjs plan --links "$POST_URL"` with a full public TikTok or Instagram post URL. Add up to four links separated by commas. When you pick an idea from a scan, pass its cited post links to `plan` to keep the evidence attached.
+
+Two focused commands are useful on their own.
+
+- `node scripts/vvs.mjs questions "sunscreen pilling" --links "$POST_URL"` collects Reddit discussions and samples comments on the linked public posts. Ask your agent to turn one recurring question into a video.
+- `node scripts/vvs.mjs video "$POST_URL" --out reference.mp4` saves an available clip for an agent that can watch video. Ask it to identify the opening line, what’s on screen, and when the payoff arrives.
+
+Commands print a brief and save JSON for follow-up. Use `--out <file>` to choose the output path. The earlier `research` command still works as an alias for `plan`.
+
+## What Context.dev provides
+
+| Capability | How Signals uses it |
 |---|---|
-| `ideas "<niche>" [--tags a,b] [--like "@creator, link"]` | Viral posts for your niche (balanced TikTok + Instagram), creators' standouts vs their usual, viewer comments |
-| `research "<idea or script>" [--tags a,b]` | Close references for one idea, each compared with its creator's usual, plus Reddit and comment questions |
-| `video <url> [--out v.mp4]` | Download a TikTok or Instagram video so a video-capable model can watch it |
+| TikTok feeds and Instagram keyword feeds | Find public posts by topic and check each caption for relevance |
+| TikTok feeds and Instagram profiles | Compare a standout with the creator’s recent posts using public views or likes |
+| TikTok video and Instagram post parsers | Read a specific reference’s caption, public counters, and available media |
+| TikTok comments, Instagram post comments, and Reddit search | Find actual questions and objections, with a link back to the source |
+| Web search and media fetch | Find more examples for a video plan and download TikTok video when available |
 
-## How it works
-- **Discovery:** TikTok hashtag feeds and Instagram keyword feeds, with a fallback when Instagram has no page for a hashtag. Only posts whose captions match your niche are kept; one per creator; the best 3 from each platform.
-- **"N× their usual":** a post's views (Instagram: likes, since views are often hidden) divided by the median of that creator's other recent posts, excluding the post itself. Needs at least 5 comparison posts, else no multiple is shown.
-- **Comments:** the first ~20 on the most-discussed TikToks, a sample rather than every comment.
+Every run reports Context.dev credits returned by the API. Credits vary by the sources read. A clip download is a separate run. The sample [skincare brief](examples/ideas-skincare.md) shows the source keys and script format.
 
-## Limits
-Public numbers only: no watch time, retention, reach or followers gained. Instagram hides saves and shares, and views on many older reels. TikTok feeds return the first page only.
+Signals computes comparisons from public counters and needs at least five other measured posts to report a creator-relative multiple. Some Instagram counters are hidden. Comments are sampled. Retention, watch time, and reach are unavailable from these public reads.
 
-## Tests
-`npm test`: 8 offline tests (analytics and scraping logic, context.dev simulated). No key or credits needed.
+## Continue in the browser
 
-Built by [AI Talent Labs](https://www.ai-talentlabs.com). There's a hosted version with a dashboard at [ai-talentlabs.com/dashboard/ideas](https://www.ai-talentlabs.com/dashboard/ideas).
+[Try Vetaven Signals](https://www.vetaven.com/#try) to run a scan on the landing page. Pick an idea or a viewer question to carry it into Creator Studio after sign-in. Studio can research a specific creator, build a filming plan from your references, and open the script in the teleprompter.
+
+## Development
+
+Run `npm test` for offline tests with a simulated Context.dev API. The [MIT license](LICENSE) covers the skill and CLI. Built by [AI Talent Labs](https://www.ai-talentlabs.com).

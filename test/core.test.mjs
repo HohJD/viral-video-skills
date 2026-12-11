@@ -1,7 +1,7 @@
 // Offline tests for the scraping core: context.dev is simulated, so these run anywhere with no key or credits.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inspiration, viralFeed } from "../scripts/core.mjs";
+import { inspiration, questions, research, viralFeed } from "../scripts/core.mjs";
 
 const video = (id, user, views, caption, extra = {}) => ({ id, url: `https://www.tiktok.com/@${user}/video/${id}`, author: { username: user }, caption, view_count: views, like_count: Math.round(views / 10), comment_count: 5, ...extra });
 const reel = (id, user, views, caption) => ({ id, shortcode: id, url: `https://www.instagram.com/reel/${id}/`, owner: { username: user }, caption, view_count: views, like_count: Math.round(views / 20) });
@@ -51,4 +51,34 @@ test("inspiration: standouts vs the creator's own median, bare @handle read on b
   assert.equal(c.top[0].vsUsual.multiple, 50, "50,000 vs a 1,000 median (the post itself excluded)");
   assert.equal(c.series.length, 8);
   assert.ok(!r.creators.some((x) => x.platform === "instagram"), "a platform with no posts is dropped");
+});
+
+test("plan starts from a single normalized reference and preserves it through discovery", async () => {
+  const url = "https://www.instagram.com/reel/r1/";
+  const calls = mockContext({
+    [url]: reel("r1", "creator", 5000, "Easy rice bowls"),
+    "instagram.com/creator/": { latest_posts: [{ url }] },
+    "instagram.com/popular/": { posts: [reel("r1", "creator", 5000, "Easy rice bowls")] },
+  });
+  const { result } = await research("", { key: "test", links: [url, `${url}?igsh=shared`] });
+  assert.equal(result.references.length, 1);
+  assert.equal(result.references[0].url, url);
+  assert.equal(result.references[0].discoveredBy, "your link");
+  assert.equal(calls.filter((call) => call === url).length, 1);
+  assert.ok(calls.some((call) => call?.includes("popular/easyrice")));
+});
+
+test("questions links Instagram comments and Reddit discussions and counts reported credits", async () => {
+  const url = "https://www.instagram.com/p/r1/";
+  mockContext({
+    [url]: { ...reel("r1", "creator", 5000, "Easy rice bowls"), url, comments: [{ text: "Can I freeze this?" }] },
+    "reddit.com/search": { posts: [{ title: "How do I reheat rice?", url: "https://www.reddit.com/r/MealPrepSunday/comments/abc", subreddit: "MealPrepSunday" }] },
+  });
+  const result = await questions("rice bowls", { key: "test", links: [url] });
+  assert.deepEqual(result.audience.map((q) => [q.kind, q.url]), [
+    ["Instagram comment", url],
+    ["Reddit", "https://www.reddit.com/r/MealPrepSunday/comments/abc"],
+  ]);
+  assert.equal(result.cost.contextCredits, 2);
+  await assert.rejects(questions("", { key: "test", links: ["https://example.com/instagram.com/p/r1/"] }), /Use full public/);
 });
