@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { inspiration, questions, readTikTokComments, research, videoFile, viralFeed } from "./core.mjs";
 import { videoReference } from "./links.mjs";
 
-const HELP = `Vetaven Signals · Creator research powered by Context.dev
+const HELP = `Content Ideas Skill · Powered by Context.dev
 
   node scripts/vvs.mjs demo
   node scripts/vvs.mjs ideas "your niche" [--like "@creator"] [--tags tag1,tag2]

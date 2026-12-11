@@ -1,9 +1,9 @@
 {
-  "name": "vetaven-signals",
+  "name": "content-ideas-skill",
   "version": "0.3.0",
   "description": "Creator research skill powered by Context.dev. Find video ideas, study creators, and plan a script from public posts and viewer questions.",
   "type": "module",
-  "bin": { "vetaven-signals": "scripts/vvs.mjs", "vvs": "scripts/vvs.mjs" },
+  "bin": { "content-ideas-skill": "scripts/vvs.mjs", "vvs": "scripts/vvs.mjs" },
   "scripts": { "test": "node --test test/*.test.mjs" },
   "engines": { "node": ">=18" },
   "license": "MIT"

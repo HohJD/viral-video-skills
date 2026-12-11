@@ -1,9 +1,9 @@
 ---
-name: vetaven-signals
+name: content-ideas-skill
 description: Find what to film next using real public TikTok and Instagram posts, creator baselines, viewer comments, and Reddit discussions via Context.dev. Use for video ideas, studying a creator, planning a video from an idea, script or post link, and turning a viewer question into a filming plan. Needs CONTEXT_DEV_API_KEY for live research.
 ---
 
-# Vetaven Signals
+# Content Ideas Skill
 
 Find an original video to make, write the script, and cite the evidence behind your choices.
 

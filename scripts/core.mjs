@@ -1,4 +1,4 @@
-// Vetaven Signals core: one research run, reusable from the CLI or a server function. No dependencies.
+// Content Ideas Skill core, usable from the CLI or a server function.
 import { capPerCreator, creatorMultiple, dedupe, engagement, median } from "./analytics.mjs";
 import { videoReference } from "./links.mjs";
 
