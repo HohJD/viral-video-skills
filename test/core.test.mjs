@@ -85,22 +85,36 @@ test("questions links Instagram comments and Reddit discussions and counts repor
 
 test("a brief can proceed without Context.dev or any network calls", async () => {
   const calls = mockContext({});
-  assert.deepEqual(await collectIdeaEvidence("meal prep", undefined), { topic: "meal prep", research: null });
+  assert.deepEqual(await collectIdeaEvidence("meal prep", undefined, "@cook"), { topic: "meal prep", research: null });
   assert.deepEqual(await collectIdeaEvidence("meal prep", "  "), { topic: "meal prep", research: null });
   assert.deepEqual(calls, []);
 });
 
 test("a configured key adds linked examples and credits to the same brief", async () => {
   const sample = video("42", "cook", 4500, "Rice bowls for weeknights");
+  const reference = { ...reel("shared", "prep", 600, "Budget-friendly meal prep"), comments: [{ text: "How many servings is this?" }] };
+  const creatorPosts = Array.from({ length: 6 }, (_, i) => video(String(i + 51), "nate", i === 0 ? 5000 : 1000, "A simple weeknight meal"));
+  const discussion = "https://www.reddit.com/r/MealPrepSunday/comments/abc";
   const calls = mockContext({
     "tiktok.com/tag/rice": { videos: [sample] },
     "instagram.com/popular/rice": { posts: [reel("r2", "prep", 600, "Rice bowl meal prep")] },
     [sample.url]: { comments: [{ text: "Can I freeze this?" }] },
+    [creatorPosts[0].url]: { comments: [] },
+    "tiktok.com/@nate": { videos: creatorPosts },
+    [reference.url]: reference,
+    "reddit.com/search": { posts: [{ title: "How do I reheat rice?", url: discussion, subreddit: "MealPrepSunday" }] },
   });
-  const result = await collectIdeaEvidence("rice bowls", "fixture");
+  const result = await collectIdeaEvidence("rice bowls", "fixture", `https://www.tiktok.com/@nate, ${reference.url}`);
   assert.equal(result.topic, "rice bowls");
   assert.deepEqual(result.research.posts.map((post) => post.platform), ["tiktok", "instagram"]);
-  assert.deepEqual(result.research.comments, [{ text: "Can I freeze this?", url: sample.url }]);
+  assert.equal(result.research.creators[0].posts[0].multipleOfUsual, 5);
+  assert.equal(result.research.creators[0].posts[0].url, creatorPosts[0].url);
+  assert.deepEqual(result.research.referencePosts.map((post) => post.url), [reference.url]);
+  assert.deepEqual(result.research.comments, [
+    { text: "Can I freeze this?", url: sample.url },
+    { text: "How many servings is this?", url: reference.url },
+  ]);
+  assert.deepEqual(result.research.discussions, [{ text: "How do I reheat rice?", url: discussion }]);
   assert.equal(result.research.credits, calls.length);
   assert.equal(calls.filter((url) => url === sample.url).length, 1);
 });

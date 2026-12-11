@@ -268,7 +268,7 @@ export async function inspiration(text, opts) {
   const { C, ledger } = client(opts.key);
   const read = readWith(C);
   const urls = urlsIn(text);
-  const videos = postLinks(urls).slice(0, 4);
+  const videos = postLinks(urls).slice(0, Math.min(4, opts.maxVideos ?? 4));
   const handles = [
     ...urls.filter((u) => !isPost(u)).map((raw) => {
       try {
@@ -281,7 +281,7 @@ export async function inspiration(text, opts) {
       return null;
     }),
     ...[...String(text).replace(/https?:\/\/\S+/g, " ").matchAll(/@([\w.]{1,30})/g)].map((m) => ({ platform: null, handle: m[1] })),
-  ].filter(Boolean).filter((h, i, a) => a.findIndex((x) => x.handle.toLowerCase() === h.handle.toLowerCase()) === i).slice(0, 3);
+  ].filter(Boolean).filter((h, i, a) => a.findIndex((x) => x.handle.toLowerCase() === h.handle.toLowerCase()) === i).slice(0, Math.min(3, opts.maxCreators ?? 3));
   const igFeed = async (h) => (await Promise.all((await C.igProfile(h)).slice(0, 8).map((u) => C.igPost(u, `@${h}`)))).filter(Boolean);
   // A bare @handle is read on both platforms (same name can be big on one, small on the other).
   const jobs = handles.flatMap((h) => (h.platform ? [h] : [{ ...h, platform: "tiktok" }, { ...h, platform: "instagram" }]));
@@ -291,8 +291,9 @@ export async function inspiration(text, opts) {
     const val = (p) => (metric === "views" ? p.snap.views : p.snap.likes);
     const rows = posts.map(({ videoUrl, ...p }) => ({ ...p, vsUsual: creatorMultiple({ id: p.id, value: val(p) }, posts.map((o) => ({ id: o.id, value: val(o) })), { window: `their latest ${posts.length} posts`, metric }) }));
     // Every recent post in date order, for a "vs their usual" chart.
-    const series = [...rows].sort((a, b) => String(a.postedAt).localeCompare(String(b.postedAt))).map((r) => ({ id: r.id, value: val(r), multiple: r.vsUsual.multiple, postedAt: r.postedAt, url: r.url }));
-    return { handle, platform: plat, metric, usual: median(rows.map(val)), found: rows.length, series, top: rows.filter((r) => r.vsUsual.status === "ok").sort((a, b) => b.vsUsual.multiple - a.vsUsual.multiple).slice(0, 3) };
+    const ordered = [...rows].sort((a, b) => String(a.postedAt).localeCompare(String(b.postedAt)));
+    const series = ordered.map((r) => ({ id: r.id, value: val(r), multiple: r.vsUsual.multiple, postedAt: r.postedAt, url: r.url }));
+    return { handle, platform: plat, metric, usual: median(rows.map(val)), found: rows.length, series, recent: ordered.slice(-2).reverse(), top: rows.filter((r) => r.vsUsual.status === "ok").sort((a, b) => b.vsUsual.multiple - a.vsUsual.multiple).slice(0, 3) };
   }))).filter((c) => c.found > 0);
   const refs = (await Promise.all(videos.map((u) => read(u, "your reference")))).filter(Boolean).map(({ videoUrl, ...r }) => ({ ...r, rates: engagement(r.snap) }));
   return { creators, videos: refs, cost: { contextCredits: ledger.reduce((a, c) => a + c.credits, 0), failed: ledger.filter((c) => !c.ok).map((c) => `${c.what}: ${c.error}`) } };
@@ -309,23 +310,44 @@ export async function readTikTokComments(urls, key) {
   return { threads: out.filter((x) => x.comments.length), cost: totalCost(ledger) };
 }
 
-export async function collectIdeaEvidence(topic, key) {
+export async function collectIdeaEvidence(topic, key, reference = "") {
   const token = key?.trim();
   if (!token) return { topic, research: null };
 
-  const feed = await viralFeed([{ name: topic, tags: [] }], { key: token, perPillar: 4 });
-  const posts = feed.pillars[0].posts;
-  const mostDiscussed = posts.filter((post) => post.platform === "tiktok" && post.snap.comments > 0)
-    .sort((a, b) => b.snap.comments - a.snap.comments)[0];
-  const { threads, cost } = await readTikTokComments(mostDiscussed ? [mostDiscussed.url] : [], token);
+  const [feed, examples, discussions] = await Promise.all([
+    viralFeed([{ name: topic, tags: [] }], { key: token, perPillar: 4 }),
+    reference ? inspiration(reference, { key: token, maxCreators: 1, maxVideos: 1 }) : null,
+    questions(topic, { key: token }),
+  ]);
+  const topicPosts = feed.pillars[0].posts;
+  const creators = (examples?.creators ?? []).map((creator) => ({ ...creator, sample: creator.top.length ? creator.top : creator.recent }));
+  const referencePosts = [...(examples?.videos ?? []), ...creators.flatMap((creator) => creator.sample)];
+  const mostDiscussed = [...topicPosts, ...referencePosts].filter((post) => post.platform === "tiktok" && post.snap.comments > 0)
+    .sort((a, b) => b.snap.comments - a.snap.comments);
+  const urls = postLinks(mostDiscussed.map((post) => post.url)).slice(0, 2);
+  const { threads, cost } = await readTikTokComments(urls, token);
+  const costs = [feed.cost, discussions.cost, cost];
+  if (examples) costs.push(examples.cost);
+
+  const describe = ({ platform, creator, caption, url, snap, vsUsual }) => ({
+    platform, creator, caption, url, views: snap.views, likes: snap.likes,
+    ...(vsUsual ? { multipleOfUsual: vsUsual.multiple, comparedBy: vsUsual.metric } : {}),
+  });
 
   return {
     topic,
     research: {
-      posts: posts.map(({ platform, creator, caption, url, snap }) => ({ platform, creator, caption, url, views: snap.views, likes: snap.likes })),
-      comments: threads.flatMap(({ url, comments }) => comments.slice(0, 8).map(({ text }) => ({ text, url }))),
-      credits: feed.cost.contextCredits + cost.contextCredits,
-      incomplete: feed.cost.failed.length + cost.failed.length > 0,
+      posts: topicPosts.map(describe),
+      creators: creators.map(({ handle, platform, metric, usual, sample }) => ({ handle, platform, metric, usual, posts: sample.map(describe) })),
+      referencePosts: (examples?.videos ?? []).map(describe),
+      comments: [
+        ...threads.flatMap(({ url, comments }) => comments.slice(0, 8).map(({ text }) => ({ text, url }))),
+        ...dedupe(referencePosts.filter((post) => post.platform === "instagram"))
+          .flatMap(({ url, topComments = [] }) => topComments.slice(0, 3).map((text) => ({ text, url }))),
+      ],
+      discussions: discussions.audience.slice(0, 5).map(({ text, url }) => ({ text, url })),
+      credits: costs.reduce((used, entry) => used + entry.contextCredits, 0),
+      incomplete: costs.some((entry) => entry.failed.length > 0),
     },
   };
 }
