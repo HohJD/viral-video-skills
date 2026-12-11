@@ -1,7 +1,7 @@
 // Offline tests for the scraping core: context.dev is simulated, so these run anywhere with no key or credits.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inspiration, questions, research, viralFeed } from "../scripts/core.mjs";
+import { collectIdeaEvidence, inspiration, questions, research, viralFeed } from "../scripts/core.mjs";
 
 const video = (id, user, views, caption, extra = {}) => ({ id, url: `https://www.tiktok.com/@${user}/video/${id}`, author: { username: user }, caption, view_count: views, like_count: Math.round(views / 10), comment_count: 5, ...extra });
 const reel = (id, user, views, caption) => ({ id, shortcode: id, url: `https://www.instagram.com/reel/${id}/`, owner: { username: user }, caption, view_count: views, like_count: Math.round(views / 20) });
@@ -81,4 +81,26 @@ test("questions links Instagram comments and Reddit discussions and counts repor
   ]);
   assert.equal(result.cost.contextCredits, 2);
   await assert.rejects(questions("", { key: "test", links: ["https://example.com/instagram.com/p/r1/"] }), /Use full public/);
+});
+
+test("a brief can proceed without Context.dev or any network calls", async () => {
+  const calls = mockContext({});
+  assert.deepEqual(await collectIdeaEvidence("meal prep", undefined), { topic: "meal prep", research: null });
+  assert.deepEqual(await collectIdeaEvidence("meal prep", "  "), { topic: "meal prep", research: null });
+  assert.deepEqual(calls, []);
+});
+
+test("a configured key adds linked examples and credits to the same brief", async () => {
+  const sample = video("42", "cook", 4500, "Rice bowls for weeknights");
+  const calls = mockContext({
+    "tiktok.com/tag/rice": { videos: [sample] },
+    "instagram.com/popular/rice": { posts: [reel("r2", "prep", 600, "Rice bowl meal prep")] },
+    [sample.url]: { comments: [{ text: "Can I freeze this?" }] },
+  });
+  const result = await collectIdeaEvidence("rice bowls", "fixture");
+  assert.equal(result.topic, "rice bowls");
+  assert.deepEqual(result.research.posts.map((post) => post.platform), ["tiktok", "instagram"]);
+  assert.deepEqual(result.research.comments, [{ text: "Can I freeze this?", url: sample.url }]);
+  assert.equal(result.research.credits, calls.length);
+  assert.equal(calls.filter((url) => url === sample.url).length, 1);
 });

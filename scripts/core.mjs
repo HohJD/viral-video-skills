@@ -309,6 +309,27 @@ export async function readTikTokComments(urls, key) {
   return { threads: out.filter((x) => x.comments.length), cost: totalCost(ledger) };
 }
 
+export async function collectIdeaEvidence(topic, key) {
+  const token = key?.trim();
+  if (!token) return { topic, research: null };
+
+  const feed = await viralFeed([{ name: topic, tags: [] }], { key: token, perPillar: 4 });
+  const posts = feed.pillars[0].posts;
+  const mostDiscussed = posts.filter((post) => post.platform === "tiktok" && post.snap.comments > 0)
+    .sort((a, b) => b.snap.comments - a.snap.comments)[0];
+  const { threads, cost } = await readTikTokComments(mostDiscussed ? [mostDiscussed.url] : [], token);
+
+  return {
+    topic,
+    research: {
+      posts: posts.map(({ platform, creator, caption, url, snap }) => ({ platform, creator, caption, url, views: snap.views, likes: snap.likes })),
+      comments: threads.flatMap(({ url, comments }) => comments.slice(0, 8).map(({ text }) => ({ text, url }))),
+      credits: feed.cost.contextCredits + cost.contextCredits,
+      incomplete: feed.cost.failed.length + cost.failed.length > 0,
+    },
+  };
+}
+
 /** A short video as a data URI a multimodal model can watch (TikTok via context.dev, Instagram direct). Null if too big. */
 export async function videoData(url, key, maxBytes = 15e6) {
   const f = await videoFile(url, key).catch(() => null);
