@@ -16,7 +16,14 @@ cd vetaven-signals
 node scripts/vvs.mjs demo
 ```
 
-For live research, get a [Context.dev API key](https://www.context.dev) and set `CONTEXT_DEV_API_KEY` in the terminal that runs your agent. Clone into `~/.claude/skills/vetaven-signals` for Claude Code, or ask Codex to use this repo’s [SKILL.md](SKILL.md).
+For live research, get a [Context.dev API key](https://www.context.dev) and use the same terminal to set the key and run your first scan.
+
+```bash
+export CONTEXT_DEV_API_KEY='your_key'
+node scripts/vvs.mjs ideas "skincare for humid weather" --tags skincaretips,oilyskin
+```
+
+To have an agent write your script, clone into `~/.claude/skills/vetaven-signals` for Claude Code, or ask Codex to use this repo’s [SKILL.md](SKILL.md).
 
 > Use Vetaven Signals. I make skincare videos for humid weather. Find three ideas and write the one I should film first. Include the posts and viewer questions that shaped it.
 
